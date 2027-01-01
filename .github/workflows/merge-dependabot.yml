@@ -1,0 +1,70 @@
+name: merge dependabot updates
+
+# Once a day, merges the open Dependabot pull requests that
+#   - hold only minor and patch updates, or major updates of development dependencies (read
+#     from Dependabot's commit metadata),
+#   - have only commits signed and written by Dependabot,
+#   - have every check finished and green, with at least one test job among them.
+# Everything else stays open for a person: other major updates, red pull requests, and updates of
+# .github/workflows, which the workflow token may not merge.
+#
+# A daily job rather than GitHub's auto-merge: that one waits only for *required* checks, and
+# this repository has none. The new versions are at least 7 days old (cooldown in dependabot.yml).
+# Merges made with the workflow token start no push workflows on the default branch.
+on:
+  schedule:
+    - cron: "23 5 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+  checks: read
+  statuses: read
+
+concurrency:
+  group: merge-dependabot
+
+jobs:
+  merge:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Merge green updates
+        shell: bash
+        run: |
+          set -euo pipefail
+          for pr in $(gh pr list --app dependabot --base main --state open --json number --jq '.[].number'); do
+            skip() { echo "#$pr stays open: $1"; }
+            commits=$(gh api "repos/$GH_REPO/pulls/$pr/commits?per_page=100")
+            if ! jq -e 'length > 0 and all(.[]; .author.login == "dependabot[bot]" and .commit.verification.verified)' <<<"$commits" >/dev/null; then
+              skip "a commit is not Dependabot's"; continue
+            fi
+            messages=$(jq -r '.[].commit.message' <<<"$commits")
+            # One block per dependency; each must be a minor or patch update, or a development dependency
+            if ! awk '
+              function check() { if (name && !(small || (major && dev))) bad = 1 }
+              /^- dependency-name:/ { check(); name = 1; n++; small = major = dev = 0 }
+              /^ +dependency-type: direct:development$/ { dev = 1 }
+              /^ +update-type: version-update:semver-(minor|patch)$/ { small = 1 }
+              /^ +update-type: version-update:semver-major$/ { major = 1 }
+              END { check(); exit (bad || !n) }' <<<"$messages"; then
+              skip "a major update of a package that users depend on"; continue
+            fi
+            if gh api --paginate "repos/$GH_REPO/pulls/$pr/files?per_page=100" --jq '.[].filename' | grep '^\.github/workflows/' >/dev/null; then
+              skip "changes a workflow"; continue
+            fi
+            sha=$(gh pr view "$pr" --json headRefOid --jq .headRefOid)
+            checks=$(gh api --paginate "repos/$GH_REPO/commits/$sha/check-runs?per_page=100" --jq '.check_runs[] | {name, status, conclusion}' | jq -s .)
+            if ! jq -e 'all(.[]; .status == "completed" and (.conclusion | IN("success", "skipped", "neutral")))
+                        and any(.[]; (.name | startswith("test")) and .conclusion == "success")' <<<"$checks" >/dev/null; then
+              skip "checks are not all green"; continue
+            fi
+            if ! gh api "repos/$GH_REPO/commits/$sha/status" --jq '.total_count == 0 or .state == "success"' | grep -qx true; then
+              skip "a commit status is not green"; continue
+            fi
+            gh pr merge "$pr" --squash --match-head-commit "$sha" && echo "#$pr merged" || skip "GitHub refused the merge"
+          done
