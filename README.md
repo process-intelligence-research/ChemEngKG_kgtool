@@ -1,5 +1,7 @@
 # KG-tool: Python package for accessing the Chemical Engineering Knowledge Graph (ChemEngKG)
 
+> **Note:** This project is no longer maintained. The ChemEngKG backend it connects to has been shut down.
+
 <div align="center">
 
 [![Build status](https://github.com/process-intelligence-research/ChemEngKG_kgtool/workflows/build/badge.svg?branch=master&event=push)](https://github.com/process-intelligence-research/ChemEngKG_kgtool/actions?query=workflow%3Abuild)
