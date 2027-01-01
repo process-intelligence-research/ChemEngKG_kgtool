@@ -23,7 +23,7 @@
 
 ### Development features
 
-- Supports for `Python 3.10` and higher.
+- Supports for `Python 3.11` and higher.
 - [`Poetry`](https://python-poetry.org/) as the dependencies manager. See configuration in [`pyproject.toml`](https://github.com/process-intelligence-research/ChemEngKG_kgtool/blob/main/pyproject.toml) and [`setup.cfg`](https://github.com/process-intelligence-research/ChemEngKG_kgtool/blob/main/setup.cfg).
 - Automatic codestyle with [`black`](https://github.com/psf/black), [`isort`](https://github.com/timothycrosley/isort) and [`pyupgrade`](https://github.com/asottile/pyupgrade).
 - Ready-to-use [`pre-commit`](https://pre-commit.com/) hooks with code-formatting.
