@@ -1,0 +1,27 @@
+cff-version: 1.2.0
+message: "If you use KG-tool, please cite it as below."
+title: "KG-tool: Python package for accessing the Chemical Engineering Knowledge Graph (ChemEngKG)"
+type: software
+authors:
+  - family-names: Kleinpaß
+    given-names: Marvin
+  - family-names: Kondakov
+    given-names: Valentin
+  - family-names: Gao
+    given-names: Qinghe
+  - family-names: Schulze Balhorn
+    given-names: Lukas
+  - family-names: Schweidtmann
+    given-names: Artur M.
+identifiers:
+  - type: doi
+    value: 10.4121/83abb8a2-73f8-4f45-994c-a904268757ae
+    description: 4TU.ResearchData DOI for all versions
+license: MIT
+repository-code: "https://github.com/process-intelligence-research/ChemEngKG_kgtool"
+keywords:
+  - artificial intelligence
+  - chemical engineering
+  - knowledge graph
+  - flowsheet simulations
+  - chemical process development
