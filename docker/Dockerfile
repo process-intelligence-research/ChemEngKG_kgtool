@@ -1,4 +1,4 @@
-FROM python:3.13-slim
+FROM python:3.15-slim
 
 ENV LANG=C.UTF-8 \
   LC_ALL=C.UTF-8 \
